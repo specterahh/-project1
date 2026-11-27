@@ -6,7 +6,19 @@
 
 ## 启动
 
-先让 New API 在 3000 端口跑起来，然后：
+给老师演示，双击项目根目录的 `启动管理平台.bat`。窗口留着，能看到每一步成没成。
+
+脚本会先看 127.0.0.1:3000。没有服务的话，用 `wslc start new-api` 把 New API 拉起来。这台电脑要已经装好 WSL Container CLI（wslc）。容器名是 `new-api`，镜像是 `calciumion/new-api:latest`，数据在卷 `new-api-data` 里，端口是 3000。容器还不存在时，脚本会再跑原来的创建命令：`wslc run -d --name new-api -p 3000:3000 -v new-api-data:/data calciumion/new-api:latest`。
+
+它会等到 3000 端口真的能连上，才继续。一直连不上，窗口里写「启动失败」，管理页面不会开，浏览器也不会打开。
+
+3000 已经开着，就直接用现成的，不会再启动一份。5000 上也已经有管理页面的话，同样不再开第二个，只打开浏览器。
+
+还没有管理页面时，脚本进入 `ai_platform`，运行 `python app.py`。`ai_platform` 或项目根目录里有 `.venv\Scripts\python.exe` 就用那个，没有就用系统里的 `python`。页面在 5000 端口起来之后，打开 http://127.0.0.1:5000 。
+
+关掉这个黑窗口，管理页面会停。New API 的容器会继续在后台跑。下次双击如果 3000 还开着，就不会再启动一份。下次再开管理页面，要重新登录。
+
+也可以自己分开启动。先执行 `wslc start new-api`，再：
 
 ```powershell
 cd ai_platform
@@ -14,7 +26,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-浏览器打开 http://127.0.0.1:5000 。关掉运行 `python app.py` 的窗口，页面就停了。下次再开，要重新登录。
+然后浏览器打开 http://127.0.0.1:5000 。关掉运行 `python app.py` 的窗口，页面就停了。
 
 业务系统不要经过这个页面。把地址改成 `http://localhost:3000/v1`，用这里发出去的 sk- 密钥就行。
 

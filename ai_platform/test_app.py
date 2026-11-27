@@ -36,6 +36,23 @@ class PageTest(unittest.TestCase):
         self.assertIn("<h2>HOME</h2>", html)
         self.assertNotIn("测试调用", html)
 
+    def test_windows_starter_waits_for_new_api(self):
+        path = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "启动管理平台.bat"))
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read().replace("\r\n", "\n")
+        run_at = text.index('"%PY%" app.py')
+        self.assertLess(text.index("wslc start new-api"), run_at)
+        self.assertLess(text.index("call :wait_port 3000"), run_at)
+        self.assertIn(
+            "wslc run -d --name new-api -p 3000:3000 -v new-api-data:/data calciumion/new-api:latest",
+            text,
+        )
+        self.assertIn(r".venv\Scripts\python.exe", text)
+        self.assertIn("http://127.0.0.1:5000", text)
+        self.assertIn("启动失败", text)
+        self.assertNotIn("Docker Desktop", text)
+        self.assertNotIn("启动成功", text)
+
 
 class PlatformTest(unittest.TestCase):
     def setUp(self):

@@ -39,6 +39,9 @@ th { background: #f8f9fa; }
 .alert-banner.danger { background: #fdecea; border: 1px solid #e74c3c; }
 .alert-banner.ok { background: #e8f8ef; border: 1px solid #1e9e57; }
 .hint { color: #666; font-size: 13px; margin-top: 8px; }
+.rules-fold { margin: 0 0 16px; }
+.rules-fold summary { cursor: pointer; display: inline-block; color: #4361ee; font-size: 14px; font-weight: 600; }
+.rules-fold .hint { line-height: 1.6; margin-bottom: 0; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
 .stat { background: #f8f9fa; border-radius: 10px; padding: 14px; }
 .stat .label { color: #666; font-size: 13px; }
@@ -76,7 +79,11 @@ th { background: #f8f9fa; }
 
   <div id="mainPage" class="hidden">
     <div id="alertBox" class="alert-banner ok">正在读取告警…</div>
-    <div id="alertHints" class="hint" style="margin-bottom:16px;"></div>
+    <details id="alertRules" class="rules-fold">
+      <summary>警告规则</summary>
+      <div id="alertHints" class="hint"></div>
+    </details>
+    <div id="alertRuntimeNotes" class="hint hidden"></div>
     <div id="permBox" class="info-box"></div>
 
     <div class="tabs">
@@ -811,9 +818,12 @@ async function saveRateLimit() {
 function renderAlerts(data) {
   const box = document.getElementById("alertBox");
   const hints = document.getElementById("alertHints");
+  const runtime = document.getElementById("alertRuntimeNotes");
   const alerts = data.alerts || [];
-  const notes = (data.threshold_notes || []).concat(data.notes || []);
-  hints.textContent = notes.join(" ");
+  hints.textContent = (data.threshold_notes || []).join(" ");
+  const extra = (data.notes || []).filter(function (item) { return item; });
+  runtime.textContent = extra.join(" ");
+  runtime.classList.toggle("hidden", extra.length === 0);
   if (!alerts.length) {
     box.className = "alert-banner ok";
     box.innerHTML = "<strong>当前没有告警。</strong>";

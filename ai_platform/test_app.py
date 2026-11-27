@@ -20,6 +20,20 @@ class FakeResponse:
         return self._payload
 
 
+class PageTest(unittest.TestCase):
+    def test_alert_rules_are_collapsed_by_default(self):
+        path = os.path.join(os.path.dirname(__file__), "static", "index.html")
+        with open(path, encoding="utf-8") as handle:
+            html = handle.read()
+        start = html.index('<details id="alertRules"')
+        tag_end = html.index(">", start)
+        tag = html[start:tag_end]
+        self.assertNotIn(" open", tag)
+        self.assertIn("<summary>警告规则</summary>", html)
+        self.assertLess(html.index('id="alertBox"'), start)
+        self.assertIn("hints.textContent = (data.threshold_notes || []).join", html)
+
+
 class PlatformTest(unittest.TestCase):
     def setUp(self):
         platform.credentials.clear()

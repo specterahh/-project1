@@ -32,6 +32,9 @@ class PageTest(unittest.TestCase):
         self.assertIn("<summary>警告规则</summary>", html)
         self.assertLess(html.index('id="alertBox"'), start)
         self.assertIn("hints.textContent = (data.threshold_notes || []).join", html)
+        self.assertIn('data-tab="chat" onclick="switchTab(\'chat\', this)">HOME</div>', html)
+        self.assertIn("<h2>HOME</h2>", html)
+        self.assertNotIn("测试调用", html)
 
 
 class PlatformTest(unittest.TestCase):
